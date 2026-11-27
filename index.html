@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#15121d">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src https://api.torn.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>Target Board | War Stat Analysis</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="icon-bookmark" viewBox="0 0 24 24"><path d="M6.5 4.5h11v15l-5.5-3.3-5.5 3.3z"/></symbol>
+  </svg>
+
+  <div id="data-error" class="disclaimer data-error" role="alert" hidden>
+    <p><strong>Analysis data unavailable.</strong> Run the workbook import described in the main project README, then reload this page.</p>
+  </div>
+  <main id="dashboard" class="shell">
+    <div class="page-heading">
+      <div>
+        <p id="greeting" class="greeting" hidden></p>
+        <h1 id="page-title">Night Watch war analysis</h1>
+      </div>
+    </div>
+
+    <section class="setup-bar" aria-label="Your battle stats">
+      <div class="setup-item">
+        <div class="setup-copy">
+          <form id="api-form" autocomplete="off">
+            <label for="api-key">YOUR TORN API KEY</label>
+            <div class="key-controls">
+              <input id="api-key" type="password" placeholder="Limited access key" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="key-help member-status">
+              <button id="connect-button" type="submit">Load stats</button>
+            </div>
+            <small id="key-help" class="key-help">Requires a Limited access key. Sent directly to Torn, not saved.</small>
+            <small class="key-help"><a href="https://www.torn.com/preferences.php#tab=api?&amp;step=addNewKey&amp;title=nwstats&amp;type=3" target="_blank" rel="noopener noreferrer">Generate a Limited API key here</a>.</small>
+          </form>
+          <div id="personal-breakdown" hidden>
+            <span class="setup-label">YOUR STAT BREAKDOWN</span>
+            <ul id="personal-chart" class="personal-chart" aria-label="Your battle-stat breakdown"></ul>
+          </div>
+          <small id="member-status" class="member-status" role="status" aria-live="polite"></small>
+        </div>
+      </div>
+      <div class="setup-item stat-item">
+        <div class="setup-copy"><span class="setup-label">YOUR BATTLE STATS</span><strong id="your-stats"></strong></div>
+      </div>
+      <details class="mobile-filters" id="mobile-filters">
+        <summary>Categories <span id="mobile-filter-count"></span></summary>
+        <div class="mobile-filter-options" id="mobile-filter-options"></div>
+      </details>
+    </section>
+
+    <section class="board-section" aria-labelledby="board-title">
+      <section class="chart-panel" aria-labelledby="board-title">
+        <div class="chart-content">
+          <div class="chart-heading">
+            <h2 id="board-title">Matchup breakdown</h2>
+            <div class="chart-total"><strong id="count-total">0</strong><span>opponents</span></div>
+          </div>
+          <div class="chart" id="matchup-chart" aria-label="Matchup counts"></div>
+        </div>
+      </section>
+
+      <div class="board">
+        <div class="board-top">
+          <div class="board-title"><h3>Opposition roster</h3><span class="roster-count" id="roster-count">0</span></div>
+          <div class="view-switch" aria-label="Roster view"><button type="button" class="view-button active" data-view="all" aria-pressed="true">All targets</button><button type="button" class="view-button" data-view="saved" aria-pressed="false"><svg><use href="#icon-bookmark"/></svg> Shortlist <span id="saved-count">0</span></button></div>
+        </div>
+        <div class="toolbar">
+          <div class="search-wrap"><svg><use href="#icon-search"/></svg><input id="search" type="search" placeholder="Search opponent or ID..." aria-label="Search opponents"></div>
+          <div class="toolbar-controls">
+            <label class="sort-label" for="sort-order"><span>SORT BY</span><select id="sort-order"><option value="highest">Highest stats</option><option value="lowest">Lowest stats</option><option value="name">Name A–Z</option></select><svg class="select-chevron"><use href="#icon-chevron"/></svg></label>
+          </div>
+        </div>
+        <p class="fair-fight-note">Est. FF assumes balanced stats and is uncapped. Actual Fair Fight may differ significantly.</p>
+        <div class="table-head" aria-hidden="true"><span>OPPONENT</span><span>EST. BATTLE STATS</span><span>RELATIVE STRENGTH</span><span>EST. FF</span><span>MATCHUP</span><span></span></div>
+        <div id="target-list" class="target-list" aria-live="polite"></div>
+        <div id="empty-state" class="empty-state" hidden><div class="empty-icon"><svg><use href="#icon-search"/></svg></div><strong>No targets found</strong><p>Try a different search or filter, or add someone to your shortlist.</p></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
