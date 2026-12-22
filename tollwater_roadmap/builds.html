@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tollwater - Builds</title>
+<meta name="description" content="The current build of Tollwater, what is ready for the next one, and what each build changed.">
+<meta name="theme-color" content="#03080d">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="site-nav" aria-label="Pages">
+  <a href="index.html">Roadmap</a>
+  <a href="builds.html" class="on">Builds</a>
+</nav>
+<header class="hero">
+  <img src="logo.png" alt="Tollwater" width="700" height="310">
+  <h1>Builds</h1>
+  <div class="intro">The build being played now, what's ready for the next one, and what each build changed.</div>
+  <div class="current card" id="current"></div>
+  <div class="updated" id="updated"></div>
+</header>
+<main id="builds"><p class="message">Loading the builds...</p></main>
+
+<script src="site.js"></script>
+<script src="builds.js"></script>
+<script>
+// The builds page, drawn from builds.js: "Next build - <version>" is what's ready and waiting, and every
+// "<version> - <date>" below it is a build sent out, newest first. The first of those is the current build.
+(function () {
+  const S = window.Site;
+  const main = document.getElementById("builds");
+  if (typeof window.BUILDS !== "string") { main.innerHTML = "<p class='message'>The builds couldn't be loaded.</p>"; return; }
+  const doc = S.parse(window.BUILDS);
+  S.stamp(document.getElementById("updated"));
+
+  let current = null;
+  const body = doc.sections.map(sec => {
+    const [name, sub, title] = sec.name.split(/\s+-\s+/);
+    const next = /^next build$/i.test(name);
+    const look = next ? { status: "Coming next", accent: "var(--spectral-cyan)", cls: "next" }
+      : !current ? { status: "Current build", accent: "var(--sea-glass)", cls: "now" }
+      : { status: "Earlier build", accent: "var(--drowned-silver)", cls: "later" };
+    const version = next ? sub : name;
+    if (!next && !current) current = { version: name, date: sub, title };
+    const items = sec.groups.reduce((n, g) => n + g.items.length, 0);
+    return "<section class='phase build " + look.cls + "' id='" + S.slug(next ? "next" : "v" + version) + "' style='--accent:" + look.accent + "'>" +
+      "<span class='float'></span>" +
+      "<div class='phase-head'><h2>" + (next ? "Ready for the next build" : "v" + S.esc(version)) + "</h2>" +
+      "<span class='sub'>" + S.esc(next ? (version ? "v" + version : "") : [title, sub].filter(Boolean).join("  ·  ")) + "</span>" +
+      "<span class='status'>" + look.status + "</span></div>" +
+      "<div class='cats'>" + (items ? sec.groups.map(S.card).join("")
+        : "<div class='card'><p class='empty'>Nothing yet.</p></div>") + "</div></section>";
+  });
+
+  document.getElementById("current").innerHTML = current
+    ? "<div class='label'>Current build</div><div class='version'>v" + S.esc(current.version) + "</div>" +
+      (current.title ? "<div class='name'>" + S.esc(current.title) + "</div>" : "") +
+      (current.date ? "<div class='when'>Built " + S.esc(current.date) + "</div>" : "")
+    : "<div class='label'>No builds yet</div>";
+  main.innerHTML = body.join("");
+  S.settle(main);
+})();
+</script>
+</body>
+</html>
