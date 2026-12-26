@@ -1,5 +1,5 @@
-// What every page of the site shares: reading the markdown in roadmap.js and builds.js, drawing items and
-// cards, and the fishing line down the left with its hook.
+// What every page of the site shares: reading the markdown in roadmap.js and builds.js, drawing each
+// section as a fold-out panel, and the fishing line down the left with its hook.
 // The markdown read: "## " a section, "### " a group of items, "- " an item ("**Title.** text" or plain
 // text), "  - " a point under the item, and an indented line a paragraph under it.
 window.Site = (function () {
@@ -33,40 +33,29 @@ window.Site = (function () {
   }
 
   function item(it) {
-    let title = it.head, desc = "", tags = [];
-    const m = it.head.match(/^\*\*(.+?)\*\*\s*(.*)$/);
-    if (m) { title = m[1]; desc = m[2]; }
-    title = title.replace(/[.:]$/, "");
-    let t;
-    if ((t = title.match(/^Done:\s*/i))) { tags.push(["done", "Done"]); title = title.slice(t[0].length); }
-    let html = "<li><div class='title'>" + tags.map(g => "<span class='tag " + g[0] + "'>" + g[1] + "</span>").join("") + inline(cap(title)) + "</div>";
-    if (desc) html += "<div class='desc'>" + inline(cap(desc)) + "</div>";
-    if (it.points.length || it.paras.length) {
-      html += "<details><summary>More</summary>";
-      if (it.points.length) html += "<ul>" + it.points.map(p => "<li>" + inline(cap(p)) + "</li>").join("") + "</ul>";
-      html += it.paras.map(p => "<p>" + inline(p) + "</p>").join("");
-      html += "</details>";
-    }
-    return html + "</li>";
+    return "<li>" + inline(it.head) +
+      (it.points.length ? "<ul>" + it.points.map(p => "<li>" + inline(p) + "</li>").join("") + "</ul>" : "") +
+      it.paras.map(p => "<p>" + inline(p) + "</p>").join("") + "</li>";
   }
 
-  // a group as a card: its name (if it has one) and its items
-  function card(g) {
-    return "<div class='card'>" + (g.name ? "<h3>" + esc(g.name) + "</h3>" : "") +
-      "<ul class='items'>" + g.items.map(item).join("") + "</ul></div>";
+  // a section: its heading, which folds one panel in or out, with its groups stacked in the panel
+  function section(s) { // { id, cls, accent, title, sub, status, groups, open }
+    const groups = s.groups.filter(g => g.items.length);
+    return "<section class='phase " + s.cls + "' id='" + s.id + "' style='--accent:" + s.accent + "'>" +
+      "<span class='float'></span>" +
+      "<details class='fold'" + (s.open ? " open" : "") + "><summary class='phase-head'><h2>" + esc(s.title) + "</h2>" +
+      (s.sub ? "<span class='sub'>" + esc(s.sub) + "</span>" : "") +
+      "<span class='status'>" + s.status + "</span></summary>" +
+      "<div class='card notes'>" + (groups.map(g => (g.name ? "<h3>" + esc(g.name) + "</h3>" : "") +
+        "<ul>" + g.items.map(item).join("") + "</ul>").join("") || "<p class='empty'>Nothing yet.</p>") +
+      "</div></details></section>";
   }
 
-  // the cards of each section go into columns, each into the shortest so far, keeping the file's order
-  function stack() {
-    const n = innerWidth >= 1080 ? 3 : innerWidth >= 720 ? 2 : 1;
-    document.querySelectorAll(".cats").forEach(box => {
-      const cards = [...box.querySelectorAll(".card")];
-      box.innerHTML = "";
-      const cols = Array.from({ length: Math.min(n, cards.length) }, () => {
-        const c = document.createElement("div"); c.className = "col"; box.appendChild(c); return c;
-      });
-      for (const c of cards) cols.reduce((a, b) => (b.offsetHeight < a.offsetHeight ? b : a)).appendChild(c);
-    });
+  // a link to one section (builds.html#v0-2-2, or a tab) opens it
+  function openLinked() {
+    const sec = location.hash && document.getElementById(location.hash.slice(1));
+    const fold = sec && sec.querySelector(".fold");
+    if (fold && !fold.open) { fold.open = true; sec.scrollIntoView(); }
   }
 
   // The line runs from the first section's float to the end of the last; the hook hangs at the middle of the
@@ -111,16 +100,17 @@ window.Site = (function () {
     addEventListener("resize", measure);
     addEventListener("load", measure);
     if (document.fonts) document.fonts.ready.then(measure);
-    document.addEventListener("toggle", measure, true); // a "More" opened or closed
+    document.addEventListener("toggle", measure, true); // a section folded in or out
     requestAnimationFrame(frame);
   }
 
-  // cards into columns and the line drawn, again whenever the width changes
+  // the linked section opened, and the line drawn
   function settle(main) {
-    stack();
+    openLinked();
+    addEventListener("hashchange", openLinked);
+    // folding a section by hand drops the link to it, so its tab can open it again
+    main.addEventListener("click", e => { if (e.target.closest("summary")) history.replaceState(null, "", location.pathname + location.search); });
     line(main);
-    let width = innerWidth;
-    addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; stack(); } });
   }
 
   // "Updated ..." from when the page's files were last changed
@@ -129,5 +119,5 @@ window.Site = (function () {
     if (!isNaN(when)) el.textContent = "Updated " + when.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
   }
 
-  return { esc, inline, cap, slug, parse, item, card, settle, stamp };
+  return { esc, inline, cap, slug, parse, section, settle, stamp };
 })();

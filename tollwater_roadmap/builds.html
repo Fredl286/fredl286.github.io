@@ -28,6 +28,7 @@
 <script>
 // The builds page, drawn from builds.js: "Next build - <version>" is what's ready and waiting, and every
 // "<version> - <date>" below it is a build sent out, newest first. The first of those is the current build.
+// Each one folds out into its patch notes; the newest with anything in it starts open.
 (function () {
   const S = window.Site;
   const main = document.getElementById("builds");
@@ -35,7 +36,7 @@
   const doc = S.parse(window.BUILDS);
   S.stamp(document.getElementById("updated"));
 
-  let current = null;
+  let current = null, opened = false;
   const body = doc.sections.map(sec => {
     const [name, sub, title] = sec.name.split(/\s+-\s+/);
     const next = /^next build$/i.test(name);
@@ -44,14 +45,12 @@
       : { status: "Earlier build", accent: "var(--drowned-silver)", cls: "later" };
     const version = next ? sub : name;
     if (!next && !current) current = { version: name, date: sub, title };
-    const items = sec.groups.reduce((n, g) => n + g.items.length, 0);
-    return "<section class='phase build " + look.cls + "' id='" + S.slug(next ? "next" : "v" + version) + "' style='--accent:" + look.accent + "'>" +
-      "<span class='float'></span>" +
-      "<div class='phase-head'><h2>" + (next ? "Ready for the next build" : "v" + S.esc(version)) + "</h2>" +
-      "<span class='sub'>" + S.esc(next ? (version ? "v" + version : "") : [title, sub].filter(Boolean).join("  ·  ")) + "</span>" +
-      "<span class='status'>" + look.status + "</span></div>" +
-      "<div class='cats'>" + (items ? sec.groups.map(S.card).join("")
-        : "<div class='card'><p class='empty'>Nothing yet.</p></div>") + "</div></section>";
+    const open = !opened && sec.groups.some(g => g.items.length);
+    if (open) opened = true;
+    return S.section({ id: S.slug(next ? "next" : "v" + version), cls: look.cls, accent: look.accent,
+      title: next ? "Ready for the next build" : "v" + version,
+      sub: next ? (version ? "v" + version : "") : [title, sub].filter(Boolean).join("  ·  "),
+      status: look.status, groups: sec.groups, open });
   });
 
   document.getElementById("current").innerHTML = current

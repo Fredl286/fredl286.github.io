@@ -26,7 +26,7 @@
 <script src="site.js"></script>
 <script src="roadmap.js"></script>
 <script>
-// The roadmap page, drawn from roadmap.js: each "## " section is a phase, its "### " groups are cards.
+// The roadmap page, drawn from roadmap.js: each "## " section is a phase, its "### " groups stacked in one panel.
 (function () {
   const S = window.Site;
   const PHASES = [ // in order, by the phase's place in the file
@@ -47,13 +47,8 @@
     const id = S.slug(name);
     const count = ph.groups.reduce((n, g) => n + g.items.length, 0);
     tabs.push("<a href='#" + id + "' data-id='" + id + "'>" + S.esc(name) + "<span class='n'>" + count + "</span></a>");
-    body.push(
-      "<section class='phase " + look.cls + "' id='" + id + "' style='--accent:" + look.accent + "'>" +
-      "<span class='float'></span>" +
-      "<div class='phase-head'><h2>" + S.esc(name) + "</h2>" +
-      (sub ? "<span class='sub'>" + S.esc(S.cap(sub)) + "</span>" : "") +
-      "<span class='status'>" + look.status + "</span></div>" +
-      "<div class='cats'>" + ph.groups.map(S.card).join("") + "</div></section>");
+    body.push(S.section({ id, cls: look.cls, accent: look.accent, title: name, sub: sub && S.cap(sub),
+      status: look.status, groups: ph.groups, open: true }));
   });
   document.getElementById("tabs").innerHTML = tabs.join("");
   main.innerHTML = body.join("");

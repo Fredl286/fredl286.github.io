@@ -12,19 +12,14 @@ Expect this list to grow as playtest feedback and data come in.
 ## Now - private playtest
 
 ### HUD / UI
-- **See the tolls ahead.** Point at the night to see the coming nights' tolls.
 - **New How to Play.** A short hands-on tutorial in place of the current pages. Skip it or replay it any time.
-- **See your relics trigger.** Each relic shows on screen when it takes effect, like "Feeding Frenzy!" does.
-- **Filters and sorting for your runs.** Show only wins or finished runs, and sort by any column.
+- **See your relics trigger (being explored).** Showing each relic on screen when it takes effect, like "Feeding Frenzy!" does.
 
 ### Gameplay / balance
+- **Depth pacing.** Early nights stay in shallower water, and the deepest areas come late in a run.
 - **Easier recovery after a missed toll.** Explore no 'debt' carried over. One miss shouldn't so often lead to a second.
 - **Sell relics back.** Get 1 point less than you paid, so you can change your build late in a run.
 - **Frenzy bites rework (being explored).** Making the nibble, solid bite and Monster Bite rolls feel fairer and less down to luck.
-- **Price for selling fish (being checked).** Making sure selling a fish from storage pays a fair amount.
-
-### Testing
-- **More detailed run stats.** To help balance how hard each bite is.
 
 ### Balance
 - **Playtest run analysis.** Reading testers' runs to see where and why runs end.
@@ -45,7 +40,6 @@ Expect this list to grow as playtest feedback and data come in.
 - **Bait takes the fish's eye.** Your worm, shrimp or squid replaces the eye of the fish it hooks.
 
 ### Random events
-- **Merfolk with tridents.** A new event.
 - **Rebalanced event frequency.**
 
 ### HUD / UI
