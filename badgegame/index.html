@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Everything is bundled: the page is not allowed to call any API. -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'">
+<title>Who Ate All The Pies?</title>
+<meta name="description" content="Guess the football club from the colours of its badge.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <button class="icon-btn" id="help-btn" aria-label="How to play">?</button>
+  <h1>Who ate all the pies?</h1>
+  <button class="icon-btn" id="stats-btn" aria-label="Your stats">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-8h4v8zM10 20V4h4v16zM16 20v-5h4v5z"/></svg>
+  </button>
+</header>
+
+<main>
+  <div class="modes" role="group" aria-label="Game mode">
+    <button data-mode="daily">Daily</button>
+    <button data-mode="free">Unlimited</button>
+  </div>
+
+  <div id="pie"></div>
+
+  <div id="hint" hidden>
+    <p>The mystery club is in this country</p>
+    <div><img id="hint-flag" class="flag" alt=""><span id="hint-name"></span></div>
+  </div>
+
+  <form id="guess-form" autocomplete="off">
+    <input id="guess" type="text" role="combobox" aria-label="Guess a club" aria-expanded="false"
+           aria-controls="options" aria-autocomplete="list" spellcheck="false" autocapitalize="off">
+    <ul id="options" role="listbox" aria-label="Clubs" hidden></ul>
+  </form>
+
+  <section id="result" aria-live="polite" hidden></section>
+
+  <section id="guesses" aria-label="Your guesses"></section>
+
+  <div id="free-tools" hidden>
+    <label>Clubs <select id="pool">
+      <option value="all">All clubs</option>
+      <option value="top">Top 6 leagues only</option>
+    </select></label>
+    <button id="give-up" class="text-btn">Give up</button>
+  </div>
+</main>
+
+<dialog id="help">
+  <h2>How to play</h2>
+  <p>The pie shows how much of each colour is in a football club's badge. Name the club in six guesses.</p>
+  <p>After each guess, green means a match. The arrows point you towards the mystery club:</p>
+  <dl>
+    <dt>Nation</dt><dd>The country your guess plays in, so Monaco counts as France and Wrexham as England</dd>
+    <dt>Est</dt><dd>Year founded. ↑ the mystery club is newer, ↓ it is older</dd>
+    <dt>Capacity</dt><dd>Stadium size. ↑ the mystery club's is bigger, ↓ smaller</dd>
+    <dt>Dir</dt><dd>Which way to travel from your guess's stadium</dd>
+    <dt>Dist</dt><dd>How far away the mystery stadium is, in km</dd>
+  </dl>
+  <form method="dialog"><button class="btn">Play</button></form>
+</dialog>
+
+<dialog id="stats">
+  <h2>Daily stats</h2>
+  <div id="stats-body"></div>
+  <form method="dialog"><button class="btn">Close</button></form>
+</dialog>
+
+<script src="data/clubs.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
